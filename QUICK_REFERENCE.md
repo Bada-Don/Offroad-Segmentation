@@ -53,9 +53,9 @@ cd Pipeline
 python pipeline_video.py --input "C:\Users\harsh\Downloads\Hackx\input.mp4"
 ```
 
-**Performance:**
+**Performance (GTX 1650):**
 - CPU: 0.6 fps (515 seconds for 5s video) ❌
-- GPU: 15-30 fps (10-20 seconds for 5s video) ✅
+- GPU: 4.9 fps (64 seconds for 5s video) ✅ **8x faster!**
 
 ## 📋 Common Commands
 
