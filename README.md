@@ -28,23 +28,22 @@ python pipeline_segmentation_only.py --img-path ../test_images --output-path ../
 python pipeline_video.py --input your_video.mp4
 ```
 
-## ⚡ GPU Acceleration (Recommended)
+## ⚡ GPU Acceleration (8x Faster!)
 
-**25-50x faster processing!**
+**GTX 1650: 0.6 fps (CPU) → 4.9 fps (GPU)**
 
 ```bash
-# Check if you have NVIDIA GPU
+# Check GPU
 nvidia-smi
 
-# Setup GPU support
+# Setup GPU (run once)
 setup_gpu.bat
+# Choose option 1 (CUDA 11.8)
 
-# Process video with GPU (automatic)
+# Process video (automatic GPU detection)
 cd Pipeline
 python pipeline_video.py --input your_video.mp4
 ```
-
-See [GPU_SETUP_GUIDE.md](GPU_SETUP_GUIDE.md) for details.
 
 ## 📁 Project Structure
 
@@ -65,12 +64,23 @@ Offroad-Segmentation/
 └── quick_test.py             # Verify installation
 ```
 
-## 📖 Documentation
+## 🎬 Video Processing
 
-- [START_HERE.md](START_HERE.md) - Complete setup guide
-- [GPU_SETUP_GUIDE.md](GPU_SETUP_GUIDE.md) - GPU acceleration setup
-- [VIDEO_PROCESSING_GUIDE.md](VIDEO_PROCESSING_GUIDE.md) - Video processing details
-- [TENSORFLOW_COMPATIBILITY.md](TENSORFLOW_COMPATIBILITY.md) - TF model notes
+### Process Single Video
+```bash
+cd Pipeline
+python pipeline_video.py --input video.mp4
+```
+
+### Process with Overlay
+```bash
+python pipeline_video.py --input video.mp4 --blend --blend-alpha 0.5
+```
+
+### Batch Process Videos
+```bash
+python pipeline_video_batch.py --input-dir ../videos --output-dir ../results
+```
 
 ## 🎯 Features
 
