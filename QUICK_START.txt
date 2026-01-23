@@ -1,0 +1,27 @@
+╔══════════════════════════════════════════════════════════════╗
+║         OFFROAD SEGMENTATION - QUICK START GUIDE             ║
+╚══════════════════════════════════════════════════════════════╝
+
+🚀 FASTEST WAY TO RUN:
+   
+   Windows: Double-click "run.bat"
+   
+   Command Line: python run_inference.py --data_path "Offroad_Segmentation_Training_Dataset/Offroad_Segmentation_Training_Dataset/val" --model_path "segmentation_head_best.pth" --output_dir "Results"
+
+📊 WHAT YOU GET:
+   
+   Results/metrics.txt    → IoU scores for your report
+   Results/visuals/       → Segmentation images for presentation
+
+⏱️  PROCESSING TIME:
+   
+   ~2-3 minutes on GPU
+   ~20-30 minutes on CPU
+
+📖 FULL DOCUMENTATION:
+   
+   See README.md for complete instructions
+
+═══════════════════════════════════════════════════════════════
+
+Need help? Check README.md for troubleshooting and advanced usage.

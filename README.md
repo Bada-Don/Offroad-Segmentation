@@ -1,186 +1,180 @@
-# Offroad-Segmentation
+# Offroad Segmentation - Inference Guide
 
-Semantic segmentation framework for off-road driving based on OFFSEG. Identifies and classifies terrain types in images and videos.
-
-**Original Paper:** [OFFSEG: A Semantic segmentation framework for Offroad-Driving](https://arxiv.org/abs/2103.12417)
-
-## 🚀 Quick Start
-
-### 1. Install Dependencies
-```bash
-install_py313.bat
-```
-
-### 2. Setup Environment
-```bash
-.\venv\Scripts\activate
-python setup_test_env.py
-```
-
-### 3. Process Images
-```bash
-cd Pipeline
-python pipeline_segmentation_only.py --img-path ../test_images --output-path ../test_results
-```
-
-### 4. Process Videos
-```bash
-python pipeline_video.py --input your_video.mp4
-```
-
-## ⚡ GPU Acceleration (8x Faster!)
-
-**GTX 1650: 0.6 fps (CPU) → 4.9 fps (GPU)**
-
-```bash
-# Check GPU
-nvidia-smi
-
-# Setup GPU (run once)
-setup_gpu.bat
-# Choose option 1 (CUDA 11.8)
-
-# Process video (automatic GPU detection)
-cd Pipeline
-python pipeline_video.py --input your_video.mp4
-```
+Semantic segmentation for offroad terrain using DINOv2 backbone with custom segmentation head.
 
 ## 📁 Project Structure
 
 ```
-Offroad-Segmentation/
-├── Models/                    # Pre-trained models
-│   ├── BiSeNet_RUGD/         # Segmentation model
-│   └── Classification/        # Terrain classification
-├── Pipeline/                  # Main scripts
-│   ├── pipeline_segmentation_only.py
-│   ├── pipeline_modern.py
-│   ├── pipeline_video.py
-│   └── pipeline_video_batch.py
-├── test_images/              # Input images
-├── test_results/             # Output results
-├── install_py313.bat         # Setup script
-├── setup_gpu.bat             # GPU setup
-└── quick_test.py             # Verify installation
+Offroad_Segmentation/
+├── run_inference.py                    # Main inference script
+├── run.bat                             # Quick run script (Windows)
+├── segmentation_head_best.pth          # Trained model weights
+├── Offroad_Segmentation_Training_Dataset/
+│   └── Offroad_Segmentation_Training_Dataset/
+│       ├── train/                      # Training data
+│       └── val/                        # Validation data (use this!)
+│           ├── Color_Images/           # Input images
+│           └── Segmentation/           # Ground truth masks
+└── Results/                            # Output folder (created after running)
+    ├── metrics.txt                     # IoU scores
+    └── visuals/                        # Segmentation visualizations
 ```
 
-## 🎬 Video Processing
+## 🚀 Quick Start
 
-### Process Single Video
+### Option 1: One-Click (Windows)
+Double-click **`run.bat`**
+
+### Option 2: Command Line
 ```bash
-cd Pipeline
-python pipeline_video.py --input video.mp4
+python run_inference.py --data_path "Offroad_Segmentation_Training_Dataset/Offroad_Segmentation_Training_Dataset/val" --model_path "segmentation_head_best.pth" --output_dir "Results"
 ```
 
-### Process with Overlay
+## 📋 Requirements
+
+Install dependencies:
 ```bash
-python pipeline_video.py --input video.mp4 --blend --blend-alpha 0.5
+pip install torch torchvision opencv-python pillow numpy tqdm
 ```
 
-### Batch Process Videos
+**Python:** 3.8+  
+**GPU:** CUDA-enabled GPU recommended (will auto-fallback to CPU)
+
+## ⚙️ Configuration
+
+The script uses these settings (defined in `run_inference.py`):
+
+- **Image Size:** 896 x 518
+- **Backbone:** DINOv2 ViT-Base (vitb14_reg)
+- **Classes:** 10 terrain types
+- **Kernel Size:** 7x7 (for better quality)
+
+## 🎨 Segmentation Classes
+
+| Class | Color | Description |
+|-------|-------|-------------|
+| Background | Black | General background |
+| Trees | Green | Tree structures |
+| Lush Bushes | Lime | Green vegetation |
+| Dry Grass | Tan | Dried grass areas |
+| Dry Bushes | Brown | Dried bushes |
+| Ground Clutter | Olive | Small debris |
+| Logs | Dark Brown | Fallen logs |
+| Rocks | Gray | Rocky terrain |
+| Landscape | Sienna | General terrain |
+| Sky | Sky Blue | Sky regions |
+
+## 📊 Output
+
+After running, you'll find:
+
+### 1. Metrics (`Results/metrics.txt`)
+```
+Mean IoU: 0.XXXX
+
+Per-Class IoU:
+Background    : 0.XXXX
+Trees         : 0.XXXX
+Lush Bushes   : 0.XXXX
+...
+```
+
+### 2. Visualizations (`Results/visuals/`)
+Side-by-side comparison images:
+- **Left:** Original image
+- **Middle:** Overlay (prediction + original)
+- **Right:** Segmentation mask
+
+By default, saves every 50th image. Use `--save_all` to save all images.
+
+## 🔧 Advanced Usage
+
+### Save All Visualizations
 ```bash
-python pipeline_video_batch.py --input-dir ../videos --output-dir ../results
+python run_inference.py --data_path "path/to/data" --model_path "segmentation_head_best.pth" --output_dir "Results" --save_all
 ```
 
-## 🎯 Features
-
-- ✅ Semantic segmentation for off-road terrain
-- ✅ Image and video processing
-- ✅ GPU acceleration support
-- ✅ Python 3.13 compatible
-- ✅ Modern PyTorch & TensorFlow
-
-## 📊 Performance
-
-| Mode | Device | Speed | Example (5s video) |
-|------|--------|-------|-------------------|
-| Video | CPU | 0.6 fps | ~8 minutes |
-| Video | GPU | 15-30 fps | ~10-20 seconds |
-| Image | CPU | 5-10s per image | - |
-| Image | GPU | 1-2s per image | - |
-
-## 🔧 Requirements
-
-- Python 3.8+
-- NVIDIA GPU (optional, for acceleration)
-- Pre-trained models (included in Models/)
-
-## 📥 Installation
-
+### Run on Test Images (No Metrics)
 ```bash
-# Clone repository
-git clone https://github.com/yourusername/Offroad-Segmentation.git
-cd Offroad-Segmentation
-
-# Install dependencies
-install_py313.bat
-
-# Verify installation
-.\venv\Scripts\activate
-python quick_test.py
+python run_inference.py --data_path "Offroad_Segmentation_testImages/Offroad_Segmentation_testImages" --model_path "segmentation_head_best.pth" --output_dir "Test_Results"
 ```
 
-## 💡 Usage Examples
-
-### Process Single Image
+### Custom Output Directory
 ```bash
-cd Pipeline
-python pipeline_segmentation_only.py --img-path ../test_images/image.jpg
+python run_inference.py --data_path "path/to/data" --model_path "segmentation_head_best.pth" --output_dir "My_Results"
 ```
 
-### Process Video
-```bash
-python pipeline_video.py --input video.mp4
-```
+## 📈 Performance
 
-### Process Video with Overlay
-```bash
-python pipeline_video.py --input video.mp4 --blend --blend-alpha 0.5
-```
+- **Speed:** ~2.2 images/second (GPU)
+- **Validation Set:** 317 images
+- **Total Time:** ~2-3 minutes
 
-### Batch Process Videos
-```bash
-python pipeline_video_batch.py --input-dir ../videos --output-dir ../results
-```
+## 🎯 For Reports/Presentations
 
-## 🎓 Original Work
+1. **IoU Scores:** Copy from `Results/metrics.txt`
+2. **Best Visuals:** Browse `Results/visuals/` and select 3-5 examples
+3. **Look for:**
+   - Clear class boundaries
+   - Accurate terrain classification
+   - Good handling of shadows/lighting
+   - Proper sky segmentation
 
-Based on OFFSEG by Viswanath et al. (2021)
+## 🔍 Model Details
 
-**Paper:** [OFFSEG: A Semantic Segmentation Framework For Off-Road Driving](https://arxiv.org/abs/2103.12417)
+**Architecture:**
+- **Backbone:** DINOv2 ViT-Base (768-dim features)
+- **Head:** ConvNeXt-style segmentation head
+  - Stem: 7x7 conv (768 → 128 channels)
+  - Block: Depthwise 7x7 + Pointwise 1x1
+  - Classifier: 1x1 conv (128 → 10 classes)
+- **Parameters:** ~19M (head only, backbone frozen)
 
-**Sample Videos:** [Google Drive](https://drive.google.com/drive/folders/1r7wsQMBsgJOwPNnP0I8DHEjxDEocsMGj?usp=sharing)
+**Training:**
+- Dataset: Offroad terrain images
+- Resolution: 896 x 518
+- Augmentation: Standard transforms
+- Loss: Cross-entropy
 
-**Pre-trained Models:** [Download](https://drive.google.com/drive/folders/1a-DDJ0C6Q4Vfl5100pGQIbMCekD4xpV2?usp=sharing)
+## ⚠️ Troubleshooting
 
-## 📝 Citation
+### "CUDA out of memory"
+- Script will automatically use CPU
+- Close other GPU applications
+- Reduce batch size (modify script if needed)
 
-If you use this project, please cite the original OFFSEG paper:
+### "Model architecture mismatch"
+- Ensure you're using `segmentation_head_best.pth`
+- Don't use other .pth files
 
-```bibtex
-@INPROCEEDINGS{9551643,
-  author={Viswanath, Kasi and Singh, Kartikeya and Jiang, Peng and Sujit, P.B. and Saripalli, Srikanth},
-  booktitle={2021 IEEE 17th International Conference on Automation Science and Engineering (CASE)}, 
-  title={OFFSEG: A Semantic Segmentation Framework For Off-Road Driving}, 
-  year={2021},
-  pages={354-359},
-  doi={10.1109/CASE49439.2021.9551643}}
-```
+### Slow processing
+- Normal on CPU (~10x slower than GPU)
+- Expected: 2-3 minutes on GPU, 20-30 minutes on CPU
 
-## 📜 License
+### No ground truth masks
+- If running on test images without masks, you won't get IoU metrics
+- Only predictions will be saved
 
-See [LICENSE.md](LICENSE.md)
+## 📝 Notes
 
-## 🔗 Related Work
+- The model uses **7x7 kernels** for better quality (not 3x3)
+- Predictions are upsampled to original image resolution
+- Ground truth masks use specific pixel values (0, 100, 200, etc.)
+- The script automatically maps these to class indices (0-9)
 
-- **Original OFFSEG:** [GitHub](https://github.com/kasiv008/OFFSEG)
-- **Degradation Detection:** [Branch](https://github.com/kasiv008/OFFSEG/tree/Degradation-br)
-- **CAMEL (Cost-maps):** [Project Page](https://sites.google.com/iiserb.ac.in/moonlab-camel/home)
+## 🎓 Citation
+
+If using this code, please cite:
+- DINOv2: [https://github.com/facebookresearch/dinov2](https://github.com/facebookresearch/dinov2)
+- Your dataset/paper information here
+
+## 📧 Support
+
+For issues or questions:
+1. Check that all paths are correct
+2. Verify all dependencies are installed
+3. Ensure you have the correct model file (19MB)
 
 ---
 
-**Ready to segment off-road terrain?** 🚗🌲
-
-Run `install_py313.bat` to get started!
-
-
+**Ready to run?** Just execute `run.bat` or use the command line!

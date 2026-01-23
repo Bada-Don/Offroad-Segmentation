@@ -4,20 +4,23 @@ __pycache__/
 *$py.class
 *.so
 .Python
-venv/
 env/
-ENV/
+venv/
+*.egg-info/
 
-# Model files (large)
-*.pth
-*.h5
+# Dataset
+Offroad_Segmentation_testImages/
+Offroad_Segmentation_Training_Dataset/
 
-# Test data
-test_images/*.jpg
-test_images/*.png
-test_images/*.bmp
-test_results/
-video_results/
+# Results
+Results/
+BetterQuality_Results/
+Laptop_Results/
+*_Results/
+
+# Model checkpoints (optional - uncomment if not tracking models)
+# *.pth
+# *.pt
 
 # IDE
 .vscode/
@@ -29,5 +32,10 @@ video_results/
 .DS_Store
 Thumbs.db
 
-# Logs
-*.log
+# Jupyter
+.ipynb_checkpoints/
+
+# Data (optional - uncomment if not tracking data)
+# Offroad_Segmentation_Training_Dataset/
+# Offroad_Segmentation_testImages/
+Zips/
