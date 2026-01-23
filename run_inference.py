@@ -40,21 +40,22 @@ COLORS = np.array([
 # MODEL DEFINITION - CORRECT ARCHITECTURE
 # ==========================================
 class SegmentationHeadConvNeXt(nn.Module):
-    """Segmentation head matching the 19MB model architecture"""
+    """Segmentation head matching the checkpoint architecture"""
     def __init__(self, in_channels, out_channels, tokenW, tokenH):
         super().__init__()
         self.H, self.W = tokenH, tokenW
         
-        # Architecture from the actual model file
+        # Architecture matching segmentation_head_best.pth (256 channels, 3x3 kernels, BatchNorm)
         self.stem = nn.Sequential(
-            nn.Conv2d(in_channels, 128, kernel_size=7, padding=3),  # 7x7 kernel
+            nn.Conv2d(in_channels, 256, kernel_size=3, padding=1),
+            nn.BatchNorm2d(256),
             nn.GELU()
         )
         
         self.block = nn.Sequential(
-            nn.Conv2d(128, 128, kernel_size=7, padding=3, groups=128),  # Depthwise 7x7
+            nn.Conv2d(256, 256, kernel_size=3, padding=1, groups=256),  # Depthwise
             nn.GELU(),
-            nn.Conv2d(128, 128, kernel_size=1),  # Pointwise
+            nn.Conv2d(256, 128, kernel_size=1),  # Pointwise (reduces to 128)
             nn.GELU(),
         )
         
